@@ -18,7 +18,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -194,7 +193,7 @@ fun TaskCardProfessional(
     val priorityColor = when(task.priority) {
         3 -> Color(0xFFEF4444) // High
         2 -> Color(0xFFF59E0B) // Medium
-        else -> Color(0xFF10B981) // Low
+        else -> null // Low (No tag)
     }
 
     Surface(
@@ -254,28 +253,32 @@ fun TaskCardProfessional(
                     )
                 }
                 
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Priority tag
-                    Box(
-                        modifier = Modifier
-                            .background(priorityColor.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = when(task.priority) { 3 -> "High" 2 -> "Med" else -> "Low" },
-                            color = priorityColor,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                if (priorityColor != null || task.dueDate.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
                     
-                    if (task.dueDate.isNotBlank()) {
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Icon(Icons.Default.DateRange, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(12.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = task.dueDate, color = Color.Gray, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Priority tag (only if High or Medium)
+                        if (priorityColor != null) {
+                            Box(
+                                modifier = Modifier
+                                    .background(priorityColor.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = when(task.priority) { 3 -> "High" 2 -> "Med" else -> "" },
+                                    color = priorityColor,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        
+                        if (task.dueDate.isNotBlank()) {
+                            if (priorityColor != null) Spacer(modifier = Modifier.width(12.dp))
+                            Icon(Icons.Default.DateRange, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(12.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(text = task.dueDate, color = Color.Gray, fontSize = 11.sp)
+                        }
                     }
                 }
             }
