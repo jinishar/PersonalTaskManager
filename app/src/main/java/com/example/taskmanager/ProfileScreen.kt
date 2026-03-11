@@ -22,12 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun ProfileScreen(
-    onAuthSuccess: () -> Unit,
-    initiallyLoggedIn: Boolean,
-    onLogout: () -> Unit = {}
-) {
+fun ProfileScreen() {
     var isLoginMode by remember { mutableStateOf(true) }
+    var isLoggedIn by remember { mutableStateOf(true) } // Default to true as the user wants to skip initial login
 
     Box(
         modifier = Modifier
@@ -35,14 +32,14 @@ fun ProfileScreen(
             .background(Color(0xFF0F0F0F))
             .padding(24.dp)
     ) {
-        if (!initiallyLoggedIn) {
+        if (!isLoggedIn) {
             AuthSection(
                 isLoginMode = isLoginMode,
                 onSwitchMode = { isLoginMode = !isLoginMode },
-                onAuthSuccess = onAuthSuccess
+                onAuthSuccess = { isLoggedIn = true }
             )
         } else {
-            UserProfileSection(onLogout = onLogout)
+            UserProfileSection(onLogout = { isLoggedIn = false })
         }
     }
 }
